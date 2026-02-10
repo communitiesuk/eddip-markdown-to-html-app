@@ -1,0 +1,5 @@
+@import '../static/css/govuk-frontend.min.css';
+@import '../static/css/fonts.css';
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';

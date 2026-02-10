@@ -1,0 +1,172 @@
+# Node.js Express Web App to Linux on Azure
+# Build a Node.js Express app and deploy it to Azure as a Linux web app.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+  - develop
+
+pr: none
+
+pool:
+  name: vmss-shared
+
+variables:
+  # Azure Resource Manager connection created during pipeline creation
+  azureSubscription: 'SPN-dluhctst-LGOF'
+
+  # # Web app name
+  webAppName: 'app-tst-uks-imd-001'
+
+  # Environment name
+  environmentName: 'app-tst-uks-lgof-001'
+
+stages:
+  - stage: Build
+    displayName: Build stage
+    jobs:
+      - job: Build
+        displayName: Build
+        pool:
+          name: vmss-shared
+
+        steps:
+          - pwsh: |
+              $ErrorActionPreference = "Stop"
+              $versionFile = Join-Path $env:BUILD_SOURCESDIRECTORY "version.yaml"
+
+              if (-not (Test-Path $versionFile)) {
+                  Write-Error "Error: version file not found: $versionFile"
+                  exit 1
+              }
+
+              Write-Host "Reading version from $versionFile..."
+              $yamlContent = Get-Content -Raw -Path $versionFile
+
+              function Extract-YamlValue {
+                  param ($pattern, $default = "")
+                  $match = $yamlContent | Select-String -Pattern $pattern
+                  if ($match) {
+                      return ($match.Matches.Groups[1].Value).Trim()
+                  }
+                  return $default
+              }
+
+              $major = Extract-YamlValue "major:\s*(\d+)"
+              $minor = Extract-YamlValue "minor:\s*(\d+)"
+              $patch = Extract-YamlValue "patch:\s*(\d+)"
+              $autoIncrement = Extract-YamlValue "auto_increment:\s*(\w+)"
+              $format = Extract-YamlValue "format:\s*""(.*?)""" ""
+              $lines = $yamlContent -split "`n"
+              $insideBranches = $false
+              $branches = @{}
+              foreach ($line in $lines) {
+                  if ($line -match "^\s{2}branches:") {
+                      $insideBranches = $true
+                      continue
+                  }
+
+                  if ($insideBranches) {
+                      if ($line -match "^\s{4}(\w+):\s*""(.*?)""") {
+                          $branches[$matches[1]] = $matches[2]
+                      }
+                      elseif ($line -notmatch "^\s{4}") {
+                          # Exit branches block
+                          $insideBranches = $false
+                      }
+                  }
+              }
+
+              Write-Host "Parsed branch tag mappings:"
+              $branches.GetEnumerator() | ForEach-Object { Write-Host "$($_.Key) => $($_.Value)" }
+              $fullBranch = $env:BUILD_SOURCEBRANCH
+              $branchName = $fullBranch -replace '^refs/heads/', ''
+              Write-Host "Full branch ref: $fullBranch"
+              Write-Host "Normalized branch name: $branchName"
+              $preRelease = ""
+              foreach ($key in $branches.Keys) {
+                  if ($branchName -match "^$key(/.*)?$") {
+                      $preRelease = $branches[$key]
+                      break
+                  }
+              }
+                
+              Write-Host "Pre-release tag: $preRelease"
+              if ($autoIncrement -ieq "true") {
+                  $patch = [int]$patch + 1
+              }
+
+              $commitSha = $env:BUILD_SOURCEVERSION.Substring(0, 7)
+              $structureBranchName = $branchName -replace '[^a-zA-Z0-9\-]', '-'
+              
+              if (-not [string]::IsNullOrWhiteSpace($preRelease)) {
+                $preRelease = "$preRelease-$structureBranchName"
+              }
+              
+              $finalVersion = $format -replace "{major}", $major `
+                                      -replace "{minor}", $minor `
+                                      -replace "{patch}", $patch `
+                                      -replace "{pre_release}", $preRelease `
+                                      -replace "{sha}", $commitSha
+
+              if ([string]::IsNullOrWhiteSpace($preRelease)) {
+                  $finalVersion = $finalVersion -replace "-\.", "."
+                  $finalVersion = $finalVersion -replace "-$", ""
+              }
+                
+              Write-Host "Generated Version: $finalVersion"
+              Write-Host "##vso[task.setVariable variable=version;]$finalVersion"
+              Write-Host "##vso[task.setvariable variable=version;isOutput=true]$finalVersion"
+              Write-Host "##vso[task.setVariable variable=ProjectBuildNumber;]$finalVersion"
+              Write-Host "##vso[build.updatebuildnumber]$finalVersion"
+            name: setVersion 
+            displayName: 'Set build version'
+        
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.17'
+            displayName: 'Install Node.js'
+
+          - script: |
+              npm install
+              npm run build
+            displayName: 'npm install, build and test'
+
+          - task: ArchiveFiles@2
+            displayName: 'Archive files'
+            inputs:
+              rootFolderOrFile: '$(System.DefaultWorkingDirectory)'
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: $(Build.ArtifactStagingDirectory)/$(version).zip
+              replaceExistingArchive: true
+
+          - publish: $(Build.ArtifactStagingDirectory)/$(version).zip
+            artifact: drop
+
+  - stage: Deploy
+    displayName: Deploy stage
+    dependsOn: Build
+    condition: succeeded()
+    variables:
+      version: $[ stageDependencies.Build.Build.outputs['setVersion.version'] ]
+
+    jobs:
+      - deployment: Deploy
+        displayName: Deploy
+        environment: $(environmentName)
+        pool:
+          name: vmss-shared
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Azure Web App Deploy: $(webAppName)'
+                  inputs:
+                    azureSubscription: $(azureSubscription)
+                    appType: webAppLinux
+                    appName: $(webAppName)
+                    runtimeStack: 'NODE|20-lts'
+                    package: $(Pipeline.Workspace)/drop/$(version).zip
+                    startUpCommand: 'npm start'

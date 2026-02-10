@@ -1,0 +1,12 @@
+versioning:
+  major: 1
+  minor: 0
+  patch: 0
+  branches:
+    develop: "beta"
+    feature: "alpha"
+    release: "rc"
+    hotfix: "hotfix"
+    main: ""
+  auto_increment: false
+  format: "{major}.{minor}.{patch}-{pre_release}.{sha}"
