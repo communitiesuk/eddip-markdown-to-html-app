@@ -9,7 +9,8 @@
 			<label class="govuk-label govuk-label--s" for="event-name"> Enter password: </label>
 		</h4>
 		<input name="password" class="govuk-input" type="password" />
-		<Button buttonType="default" textContent="Submit"></Button>
+		<Button buttonType="submit" textContent="Submit"></Button>
+		<button type="submit">Submit</button>
 	</form>
 </div>
 
