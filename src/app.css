@@ -3,3 +3,11 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+.full-width-container div:has(button) {
+	padding: 0px;
+}
+
+.full-width-container button {
+	max-width: 260px !important;
+}
