@@ -72,18 +72,18 @@
 				? ['li', ...arrayOfAcceptedElements]
 				: arrayOfAcceptedElements;
 
+		let arrayOfAcceptedIncludingListAndHeadingElements =
+			arrayOfAcceptedIncludingListElements.includes('h')
+				? ['h1', 'h2', 'h3', ...arrayOfAcceptedIncludingListElements]
+				: arrayOfAcceptedIncludingListElements;
+
 		let parsedMarkdown = marked.parse(markdown);
 
 		let distinctHTMLElements = getHtmlTags(parsedMarkdown);
 
 		let notAcceptedElements = distinctHTMLElements.filter(
-			(el) => !arrayOfAcceptedIncludingListElements.includes(el)
+			(el) => !arrayOfAcceptedIncludingListAndHeadingElements.includes(el)
 		);
-
-		console.log(arrayOfAcceptedIncludingListElements, 'accepted');
-		console.log(distinctHTMLElements, 'distinct');
-
-		console.log(notAcceptedElements, 'notAccepted');
 
 		let parsedMarkdownWithGovUKClasses = parsedMarkdown
 			.replace(/<p>/g, '<p class="govuk-body">')
@@ -110,8 +110,10 @@
 
 {#snippet ParagraphSnippet()}
 	<td class="govuk-table__cell"
-		>To create separate paragraphs, leave a blank line between blocks of text. Markdown will
-		automatically treat text separated by a blank line as different paragraphs.</td
+		><p>To create separate paragraphs, leave a blank line between blocks of text.</p>
+		<p class="mt-4">
+			Markdown will automatically treat text separated by a blank line as different paragraphs.
+		</p></td
 	>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
@@ -126,20 +128,27 @@ Then write your second paragraph here.</code
 
 {#snippet LinkSnippet()}
 	<td class="govuk-table__cell"
-		>To create a link, put the text you want people to click inside square brackets, followed
-		immediately by the web address in parentheses.</td
+		><p>
+			To create a link, put the text you want people to click inside square brackets, followed
+			immediately by the web address in parentheses.
+		</p>
+		<p class="mt-4">Addresses should begin with https://</p></td
 	>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
-			<pre><code>[Put the text you want people to clink here](put-the-web-address-here)</code></pre>
+			<pre><code>[Put the text you want people to link here](https://put-the-web-address-here)</code
+				></pre>
 		</div>
 	</td>
 {/snippet}
 
 {#snippet NumberedListSnippet()}
 	<td class="govuk-table__cell"
-		>To create a numbered list, start each line with a number followed by a full stop and a space
-		(for example 1.). Each item should be on its own line.
+		><p>
+			To create a numbered list, start each line with a number followed by a full stop and a space
+			(for example 1.).
+		</p>
+		<p class="mt-4">Each item should be on its own line.</p>
 	</td>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
@@ -154,8 +163,8 @@ Then write your second paragraph here.</code
 
 {#snippet BulletedListSnippet()}
 	<td class="govuk-table__cell"
-		>To create a bulleted list, start each line with a dash (-) followed by a space. Each item
-		should be on its own line.
+		><p>To create a bulleted list, start each line with a dash (-) followed by a space.</p>
+		<p class="mt-4">Each item should be on its own line.</p>
 	</td>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
@@ -182,8 +191,11 @@ Then write your second paragraph here.</code
 
 {#snippet HeadingSnippet()}
 	<td class="govuk-table__cell"
-		>Headings are used for titles or section names. You create them by putting one or more # symbols
-		before your text — more # means a smaller heading level (e.g., # for biggest, ### for smallest).</td
+		><p>Headings are used for titles or section names.</p>
+		<p class="mt-4">
+			You create them by putting one or more # symbols before your text — more # means a smaller
+			heading level (e.g., # for biggest, ### for smallest).
+		</p></td
 	>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
@@ -200,8 +212,10 @@ Then write your second paragraph here.</code
 
 {#snippet EmphasisSnippet()}
 	<td class="govuk-table__cell"
-		>Inline emphasis lets you make text italic or bold right inside a sentence. Wrap text with
-		single asterisks for italic and in double asterisks for bold.</td
+		><p>Inline emphasis lets you make text italic or bold right inside a sentence.</p>
+		<p class="mt-4">
+			Wrap text with single asterisks for italic and in double asterisks for bold.
+		</p></td
 	>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
@@ -218,8 +232,10 @@ Then write your second paragraph here.</code
 
 {#snippet LineBreakSnippet()}
 	<td class="govuk-table__cell"
-		>Add a line break when you want text content on separate lines, but within the same paragraph.
-		In markdown, a line break is created by ending a line with two spaces.</td
+		><p>
+			Add a line break when you want text content on separate lines, but within the same paragraph.
+		</p>
+		<p class="mt-4">In markdown, a line break is created by ending a line with two spaces.</p></td
 	>
 	<td class="govuk-table__cell">
 		<div class="markdown-input">
@@ -341,7 +357,7 @@ Second line of text</code
 						>
 					</li>
 					<li>
-						<a class="govuk-link" href="https://hemingwayapp.com/">Hemmingway editor</a> - A tool which
+						<a class="govuk-link" href="https://hemingwayapp.com/">Hemingway editor</a> - A tool which
 						supports users to write clear, plain-English content
 					</li>
 				</ul>
