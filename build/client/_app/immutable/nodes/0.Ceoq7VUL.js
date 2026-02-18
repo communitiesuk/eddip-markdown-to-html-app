@@ -1,0 +1,1 @@
+import"../chunks/DsnmJJEf.js";import{o as e,s}from"../chunks/DQO6BO5F.js";import{i as p,j as r,k as i,l as m,m as d}from"../chunks/DVcwONxO.js";function l(n,o){p(o,!0),e(async()=>{"noModule"in HTMLScriptElement.prototype&&document.body.classList.add("govuk-frontend-supported")});var t=r(),a=i(t);s(a,()=>o.children),m(n,t),d()}export{l as component};
