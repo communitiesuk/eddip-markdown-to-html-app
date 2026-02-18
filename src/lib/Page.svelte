@@ -237,7 +237,7 @@ Second line of text</code
 			<div class="govuk-width-container">
 				<h1 class="govuk-heading-l pt-4">Markdown writing tool</h1>
 				<p class="govuk-body my-4">
-					Writing content in markdown lets us include richer formatting like lists, and links. This
+					Writing content in markdown lets us include richer formatting like lists and links. This
 					means we can create clearer and maintain more useful content without needing complex
 					formatting tools.
 				</p>
