@@ -1,14 +1,9 @@
-import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-netlify';
 
-export default {
+const config = {
 	kit: {
-		adapter: adapter({
-			out: 'build',
-			precompress: false,
-			env: {
-				port: 'PORT',
-				host: 'HOST'
-			}
-		})
+		adapter: adapter()
 	}
 };
+
+export default config;
