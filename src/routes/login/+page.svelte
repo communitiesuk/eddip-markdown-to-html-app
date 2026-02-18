@@ -1,16 +1,20 @@
 <script lang="ts">
-	import { Button } from '@communitiesuk/svelte-component-library';
+	let { data, form } = $props();
 </script>
 
 <div class="password-submission-container">
 	<h1 class="govuk-heading-l pt-4">Markdown writing tool</h1>
-	<form method="POST">
+	<form method="POST" class={form?.error ? 'govuk-form-group--error' : null}>
 		<h4 class="govuk-label-wrapper">
 			<label class="govuk-label govuk-label--s" for="event-name"> Enter password: </label>
 		</h4>
 		<input name="password" class="govuk-input" type="password" />
-		<Button buttonType="submit" textContent="Submit"></Button>
-		<button type="submit">Submit</button>
+
+		<button class="govuk-button" type="submit">Submit</button>
+
+		{#if form?.error}
+			<p class="govuk-error-message">Incorrect password</p>
+		{/if}
 	</form>
 </div>
 

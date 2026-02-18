@@ -1,4 +1,4 @@
-import { redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 
 export const actions = {
@@ -18,6 +18,8 @@ export const actions = {
 			throw redirect(303, '/');
 		}
 
-		return { error: true };
+		return fail(400, {
+			error: 'Invalid password'
+		});
 	}
 };

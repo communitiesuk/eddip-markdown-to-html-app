@@ -232,7 +232,7 @@ Second line of text</code
 {/snippet}
 
 {#if allowedElements}
-	<main class="mb-20">
+	<main class="bg-white pb-20">
 		<div class="middle-strip">
 			<div class="govuk-width-container">
 				<h1 class="govuk-heading-l pt-4">Markdown writing tool</h1>
