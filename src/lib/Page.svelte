@@ -89,7 +89,7 @@
 			.replace(/<p>/g, '<p class="govuk-body">')
 			.replace(/<a/g, '<a class="govuk-link"')
 			.replace(/<ul/g, '<ul class="govuk-list govuk-list--bullet"')
-			.replace(/<ol/g, '<ul class="govuk-list govuk-list--number"')
+			.replace(/<ol/g, '<ol class="govuk-list govuk-list--number"')
 			.replace(/<h1/g, '<h1 class="govuk-heading-xl"')
 			.replace(/<h2/g, '<h2 class="govuk-heading-l"')
 			.replace(/<h3/g, '<h3 class="govuk-heading-m"');
